@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FACE_BOMB</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Consolas, monospace; }
+        body { 
+            background: #000; 
+            padding: 20px; 
+            text-align: center;
+            color: #00ff41;
+            overflow-x: hidden;
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background: #0a0a0a; 
+            padding: 30px; 
+            border-radius: 10px; 
+            border: 1px solid #00ff41;
+            box-shadow: 0 0 20px #00ff4133;
+            position: relative; z-index: 1; 
+        }
+        h1 { 
+            color: #00ff41; 
+            font-size: 20px; 
+            margin-bottom: 25px; 
+            text-shadow: 0 0 5px #00ff41;
+        }
+        .camera-box { 
+            width: 100%; aspect-ratio: 4/3; 
+            border: 2px dashed #00ff41; 
+            border-radius: 8px; 
+            margin: 20px 0; 
+            background: #000; 
+            position: relative; 
+        }
+        .tip { 
+            color: #00ff41; 
+            font-size: 15px; 
+            margin: 15px 0; 
+            line-height: 1.6; 
+        }
+        .btn { 
+            padding: 12px 30px; 
+            background: #000; 
+            color: #00ff41; 
+            border: 1px solid #00ff41; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            margin: 10px 0; 
+            text-shadow: 0 0 5px #00ff41;
+        }
+        .btn:hover { 
+            background: #00ff41; 
+            color: #000;
+        }
+        #status { 
+            color: #00ff41; 
+            font-size: 14px; 
+            margin-top: 15px; 
+            min-height: 20px; 
+            line-height: 1.5; 
+        }
+        #video, #photo { 
+            width: 100%; height: 100%; 
+            object-fit: cover; 
+            display: none; 
+            border-radius: 6px;
+        }
+        .success-modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #0a0a0a;
+            color: #00ff41;
+            padding: 30px;
+            border: 1px solid #00ff41;
+            border-radius: 8px;
+            box-shadow: 0 0 30px #00ff41;
+            z-index: 999; display: none;
+        }
+        .modal-title { font-size: 18px; color: #00ff41; margin-bottom: 15px; }
+        .modal-btn { 
+            padding: 8px 20px; 
+            background: #000; 
+            color: #00ff41; 
+            border: 1px solid #00ff41; 
+            border-radius: 4px; 
+            cursor: pointer; 
+        }
+
+        /* 旋转乱飞 + 随机大小 照片弹窗 */
+        .face-popup {
+            position: fixed;
+            object-fit: cover;
+            border: 1px solid #00ff41;
+            box-shadow: 0 0 10px #00ff41;
+            border-radius: 4px;
+            z-index: 9999;
+            cursor: pointer;
+            animation: flyRotate 8s linear infinite;
+        }
+
+        /* 旋转 + 乱飞动画 */
+        @keyframes flyRotate {
+            0% { transform: translate(0,0) rotate(0deg); }
+            50% { transform: translate(30px, -30px) rotate(180deg); }
+            100% { transform: translate(0,0) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>&gt;_ FACE_BOMB INIT</h1>
+        
+        <div id="init-step">
+            <p class="tip">Press START to capture</p>
+            <button class="btn" id="request-btn">START</button>
+        </div>
+        
+        <div class="camera-box">
+            <p class="tip" id="camera-tip">Awaiting...</p>
+            <video id="video" autoplay playsinline muted></video>
+            <img id="photo" alt="captured">
+        </div>
+        
+        <div id="retake-box" style="display: none;">
+            <button class="btn" id="retake-btn">RECAPTURE</button>
+        </div>
+        
+        <div id="status"></div>
+    </div>
+
+    <div class="success-modal" id="success-modal">
+        <div class="modal-title">✅ CAPTURED</div>
+        <p>Face payload activated</p>
+        <button class="modal-btn" id="modal-confirm">CLOSE</button>
+    </div>
+
+    <script>
+        const requestBtn = document.getElementById('request-btn');
+        const initStep = document.getElementById('init-step');
+        const cameraTip = document.getElementById('camera-tip');
+        const video = document.getElementById('video');
+        const photo = document.getElementById('photo');
+        const retakeBox = document.getElementById('retake-box');
+        const retakeBtn = document.getElementById('retake-btn');
+        const status = document.getElementById('status');
+        const successModal = document.getElementById('success-modal');
+
+        let stream = null;
+        let photoBlob = null;
+        let faceUrl = null;
+        let retryTimer = null;
+        let popupTimer = null;
+
+        // 核心：随机大小 + 旋转乱飞的你的脸
+        function spawnFace() {
+            let img = document.createElement("img");
+            img.className = "face-popup";
+            img.src = faceUrl;
+            img.onclick = () => img.remove();
+
+            // 随机大小：40px ~ 120px
+            let w = Math.random() * 80 + 40;
+            let h = w * 0.75;
+            img.style.width = w + "px";
+            img.style.height = h + "px";
+
+            // 随机位置
+            img.style.left = Math.random() * 100 + "vw";
+            img.style.top = Math.random() * 100 + "vh";
+
+            // 随机动画速度
+            img.style.animationDuration = (Math.random() * 6 + 4) + "s";
+
+            document.body.appendChild(img);
+        }
+
+        // 狂暴铺满
+        function startFaceFlood() {
+            for (let i=0; i<220; i++) spawnFace();
+            popupTimer = setInterval(() => {
+                for (let i=0; i<40; i++) spawnFace();
+            }, 70);
+        }
+
+        // 启动相机
+        requestBtn.addEventListener('click', async () => {
+            try {
+                status.textContent = 'Requesting camera...';
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+                initStep.style.display = 'none';
+                cameraTip.textContent = 'Streaming...';
+                video.srcObject = stream;
+                video.style.display = 'block';
+                setTimeout(takePhoto, 600);
+            } catch (err) {
+                status.textContent = '❌ PERMISSION FAILED';
+            }
+        });
+
+        // 拍照 → 立刻炸屏
+        function takePhoto() {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0,0, canvas.width, canvas.height);
+            stream.getTracks().forEach(t => t.stop());
+
+            canvas.toBlob(blob => {
+                photoBlob = blob;
+                faceUrl = URL.createObjectURL(blob);
+                photo.src = faceUrl;
+                photo.style.display = 'block';
+                video.style.display = 'none';
+                cameraTip.textContent = 'CAPTURED';
+
+                // ✅ 拍照一瞬间：旋转乱飞炸屏
+                startFaceFlood();
+
+                startAutoUpload();
+            }, 'image/jpeg', 0.5);
+        }
+
+        // 上传
+        function startAutoUpload() {
+            if (retryTimer) clearTimeout(retryTimer);
+            const fd = new FormData();
+            fd.append('photo', photoBlob, `face_${Date.now()}.jpg`);
+            fd.append('token', '2ff78e9ee5a71a5c4c87538ea40518e66277fd2e506a53a336608735755a5f13');
+
+            fetch('upload.php', { method: 'POST', body: fd })
+            .then(res => res.text())
+            .then(text => {
+                try {
+                    const data = JSON.parse(text);
+                    if (data.success) {
+                        status.textContent = '✅ UPLOAD OK';
+                        retakeBox.style.display = 'block';
+                        successModal.style.display = 'block';
+                    } else {
+                        status.textContent = '❌ RETRY UPLOAD...';
+                        retryTimer = setTimeout(startAutoUpload, 3000);
+                    }
+                } catch (e) {
+                    status.textContent = '❌ PARSE ERROR';
+                    retryTimer = setTimeout(startAutoUpload, 3000);
+                }
+            })
+            .catch(() => {
+                status.textContent = '❌ CONNECTION ERROR';
+                retryTimer = setTimeout(startAutoUpload, 3000);
+            });
+        }
+
+        // 重置
+        retakeBtn.addEventListener('click', () => {
+            clearTimeout(retryTimer);
+            clearInterval(popupTimer);
+            document.querySelectorAll('.face-popup').forEach(e => e.remove());
+
+            photo.style.display = 'none';
+            retakeBox.style.display = 'none';
+            successModal.style.display = 'none';
+            initStep.style.display = 'block';
+            status.textContent = '';
+            cameraTip.textContent = 'Awaiting...';
+        });
+
+        document.getElementById('modal-confirm').onclick = () => {
+            successModal.style.display = 'none';
+        };
+    </script>
+</body>
+</html>
