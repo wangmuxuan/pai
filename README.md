@@ -4,7 +4,7 @@ This document is available in multiple languages: 中文 / English / Русск�
 
 🌐 演示站点
 
-示例域名：https://TB.CD
+示例域名：No
 
 
 ---
@@ -14,7 +14,7 @@ This document is available in multiple languages: 中文 / English / Русск�
 
 - 环境依赖：推荐使用 PHP 7.2.33 版本运行，需提前安装PHP扩展 fileinfo，保障文件类型校验功能正常。
 
-- 图片查看入口：部署完成后，在主域名后拼接 /tp 路径（例：https://TB.CD/tp），即可访问查看已上传的所有图片。
+- 图片查看入口：部署完成后，在主域名后拼接 /tp 路径（例：https://No/tp），即可访问查看已上传的所有图片。
 
 ⚙️ Source Code Configuration (English)
 
@@ -22,7 +22,7 @@ This document is available in multiple languages: 中文 / English / Русск�
 
 - Environment Requirements: It is recommended to use PHP 7.2.33 version. The PHP extension fileinfo must be installed in advance to ensure the normal file type verification function.
 
-- Image Access Entry: After deployment, append the /tp path to the main domain (e.g., https://TB.CD/tp) to access and view all uploaded images.
+- Image Access Entry: After deployment, append the /tp path to the main domain (e.g., https://no/tp) to access and view all uploaded images.
 
 ⚙️ Конфигурация исходного кода (Русский)
 
@@ -30,7 +30,7 @@ This document is available in multiple languages: 中文 / English / Русск�
 
 - Требования к окружению: Рекомендуется использовать версию PHP 7.2.33. Необходимо предварительно установить расширение PHP fileinfo, чтобы обеспечить нормальную работу функции проверки типов файлов.
 
-- Путь для просмотра изображений: После развертывания добавьте путь /tp к основному домену (например, https://TB.CD/tp), чтобы просмотреть все загруженные изображения.
+- Путь для просмотра изображений: После развертывания добавьте путь /tp к основному домену (например, https://no/tp), чтобы просмотреть все загруженные изображения.
 
 ⚙️ ソースコード設定 (日本語)
 
@@ -38,7 +38,7 @@ This document is available in multiple languages: 中文 / English / Русск�
 
 - 環境要件: PHP 7.2.33バージョンの使用を推奨します。ファイル種別検証機能が正常に動作するように、PHP拡張機能fileinfoを事前にインストールしてください。
 
-- 画像確認入口: デプロイ完了後、メインドメインの後に/tpパスを追加（例：https://TB.CD/tp）すると、アップロードされたすべての画像を確認できます。
+- 画像確認入口: デプロイ完了後、メインドメインの後に/tpパスを追加（例：https://no/tp）すると、アップロードされたすべての画像を確認できます。
 
 
 ---
@@ -72,7 +72,7 @@ Users must strictly abide by the laws and regulations related to network securit
 
 如有项目相关问题、合作需求可通过邮箱联系：
 
-邮箱：info@lcann.org
+邮箱：no
 
 
 ---
